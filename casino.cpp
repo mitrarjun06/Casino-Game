@@ -48,3 +48,9 @@ public:
         return money;
     }
 };
+
+class Game {
+public:
+    virtual int play(int bet, string &msg) = 0;
+    virtual string name() = 0;
+};
