@@ -54,3 +54,39 @@ public:
     virtual int play(int bet, string &msg) = 0;
     virtual string name() = 0;
 };
+
+class Blackjack : public Game {
+public:
+    int play(int bet, string &msg) override {
+        int p1 = rand()%10+1, p2 = rand()%10+1;
+        int d1 = rand()%10+1, d2 = rand()%10+1;
+        int pv = p1 + p2;
+        int dv = d1 + d2;
+
+        cout << "  Your hand : " << p1 << " + " << p2 << " = " << pv << "\n";
+        cout << "  Dealer    : " << d1 << " + ?\n";
+
+        char ch;
+        cout << "  Hit (h) or Stand (s)? ";
+        cin >> ch;
+
+        if (ch == 'h') {
+            int c = rand()%10+1;
+            pv += c;
+            cout << "  New total : " << pv << "\n";
+        }
+
+        while (dv < 17) dv += rand()%10+1;
+        cout << "  Dealer    : " << dv << "\n";
+
+        if (pv > 21) { msg = "BUST - You lose!"; return 0; }
+        if (dv > 21) { msg = "Dealer busts - You WIN!"; return bet*2; }
+        if (pv > dv) { msg = "You WIN!"; return bet*2; }
+        if (pv == dv){ msg = "PUSH - Tie!"; return bet; }
+
+        msg = "Dealer wins!";
+        return 0;
+    }
+
+    string name() override { return "Blackjack"; }
+};
