@@ -90,3 +90,28 @@ public:
 
     string name() override { return "Blackjack"; }
 };
+
+class Dice : public Game {
+public:
+    int play(int bet, string &msg) override {
+        int guess;
+        cout << "  Guess the sum of two dice (2 to 12): ";
+        cin >> guess;
+
+        int d1 = rand()%6+1;
+        int d2 = rand()%6+1;
+        int tot = d1 + d2;
+
+        cout << "  Dice : " << d1 << " + " << d2 << " = " << tot << "\n";
+
+        if (guess == tot) {
+            msg = "Correct! x5 payout - You WIN!";
+            return bet * 5;
+        }
+
+        msg = "Wrong! The total was " + to_string(tot) + ".";
+        return 0;
+    }
+
+    string name() override { return "Dice Roll"; }
+};
