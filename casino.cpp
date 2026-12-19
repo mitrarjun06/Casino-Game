@@ -115,3 +115,101 @@ public:
 
     string name() override { return "Dice Roll"; }
 };
+
+struct Txn {
+    string pid, game;
+    int bet, won;
+};
+
+int main() {
+    srand(time(0));
+
+    map<string, Player*> players;
+    vector<Txn> txns;
+
+    Blackjack bj;
+    Dice dice;
+
+    int ch;
+    string pid;
+
+    while (true) {
+        cout << "\n1-Register  2-Buy Chips  3-Play  4-Cash Out  5-Report  6-Exit\n";
+        cout << "Choose: ";
+        cin >> ch;
+
+        try {
+            if (ch == 1) {
+                string name, email;
+                cout << "ID: "; cin >> pid;
+                cout << "Name: "; cin >> name;
+                cout << "Email: "; cin >> email;
+
+                players[pid] = new Player(pid, name, email);
+                cout << "Welcome, " << name << "! Account created.\n";
+            }
+
+            else if (ch == 2) {
+                int amt;
+                cout << "Player ID: "; cin >> pid;
+
+                if (players.find(pid) == players.end())
+                    throw runtime_error("Invalid Player ID");
+
+                cout << "Amount (Rs): "; cin >> amt;
+                players[pid]->buyChips(amt);
+            }
+
+            else if (ch == 3) {
+                string gk;
+                int bet;
+
+                cout << "Player ID: "; cin >> pid;
+
+                if (players.find(pid) == players.end())
+                    throw runtime_error("Invalid Player ID");
+
+                cout << "Game (1-Blackjack  2-Dice Roll): "; cin >> gk;
+                cout << "Chips to bet: "; cin >> bet;
+
+                if (!players[pid]->bet(bet)) continue;
+
+                Game* g = (gk == "1") ? (Game*)&bj : (Game*)&dice;
+
+                string msg;
+                int win = g->play(bet, msg);
+
+                cout << "  " << msg << "\n";
+
+                if (win > 0) players[pid]->addChips(win);
+
+                txns.push_back({pid, g->name(), bet, win});
+            }
+
+            else if (ch == 4) {
+                cout << "Player ID: "; cin >> pid;
+
+                if (players.find(pid) == players.end())
+                    throw runtime_error("Invalid Player ID");
+
+                cout << "Cash: Rs " << players[pid]->cashOut() << "\n";
+            }
+
+            else if (ch == 5) {
+                cout << "\n=== Casino Report ===\n";
+                for (auto &t : txns) {
+                    cout << t.pid << " | " << t.game
+                         << " | Bet: " << t.bet
+                         << " | Won: " << t.won << "\n";
+                }
+            }
+
+            else break;
+        }
+        catch (exception &e) {
+            cout << "Error: " << e.what() << "\n";
+        }
+    }
+
+    return 0;
+}
